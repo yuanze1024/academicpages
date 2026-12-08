@@ -42,6 +42,7 @@ research:
 collaborations:
   - name: "EdenLive: Real-Time Generative Rendering from Any Visual Reference"
     role: "Contributor"
+    publication_type: "Tech Report"
     topic: "Video Generation"
     summary: "VAST’s real-time renderer turns a visual reference, such as a game-engine feed, into detailed video that follows its motion."
     url: "https://www.tripo3d.ai/research/edenlive"

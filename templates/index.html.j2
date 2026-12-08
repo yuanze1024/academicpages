@@ -195,7 +195,10 @@
               <article class="collaboration">
                 <div class="collaboration-meta">
                   <span class="collaboration-role">{{ project.role }}</span>
-                  <span class="collaboration-topic" data-topic="{{ project.topic }}">{{ project.topic }}</span>
+                  <div class="collaboration-tags">
+                    {% if project.publication_type %}<span class="collaboration-type">{{ project.publication_type }}</span>{% endif %}
+                    <span class="collaboration-topic" data-topic="{{ project.topic }}">{{ project.topic }}</span>
+                  </div>
                 </div>
                 <h3><a href="{{ project.url }}" target="_blank" rel="noopener noreferrer">{{ project.name }}</a></h3>
                 <img src="{{ project.image_asset.src }}" srcset="{{ project.image_asset.srcset }}"

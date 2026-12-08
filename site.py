@@ -78,6 +78,7 @@ class Collaboration(StrictModel):
     name: str
     role: str
     topic: str = Field(min_length=1)
+    publication_type: str | None = None
     summary: str
     url: HttpUrl
     image: ImageSource

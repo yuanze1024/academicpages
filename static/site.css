@@ -272,7 +272,9 @@ p, h1, h2, h3, figure, dl, dd { margin-top: 0; }
 .collaboration img { grid-area: image; align-self: center; display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 .collaboration-meta { grid-area: meta; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .collaboration-role { color: var(--muted); font-size: 0.81rem; font-weight: 600; white-space: nowrap; }
-.collaboration-topic {
+.collaboration-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.collaboration-type, .collaboration-topic {
+  white-space: nowrap;
   padding: 3px 9px;
   border: 1px solid #c8dacf;
   border-radius: 999px;
@@ -283,6 +285,7 @@ p, h1, h2, h3, figure, dl, dd { margin-top: 0; }
   font-weight: 620;
   text-align: center;
 }
+.collaboration-type { background: #f4f3ef; border-color: #dcdad3; color: #56564f; }
 .collaboration-topic[data-topic="Video Generation"] { background: #eaf2fb; border-color: #c8dbec; color: #285781; }
 .collaboration-topic[data-topic="Agent"] { background: #f2edf8; border-color: #dfd1ea; color: #694784; }
 .collaboration h3 { grid-area: title; margin: 0; font-size: 1.07rem; font-weight: 660; line-height: 1.32; }

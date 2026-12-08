@@ -55,3 +55,33 @@ document.querySelectorAll(".publication-visual-link").forEach((container) => {
   container.addEventListener("focus", () => startPreview(container));
   container.addEventListener("blur", () => stopPreview(container));
 });
+
+// Mark the section at the reader's eye line, including when arriving via a deep link.
+const sectionLinks = Array.from(document.querySelectorAll(".site-nav a[href^='#']"), (link) => ({
+  link,
+  section: document.getElementById(link.hash.slice(1)),
+})).reverse();
+const header = document.querySelector(".site-header");
+let activeLink;
+let navigationFrame;
+
+function updateNavigation() {
+  navigationFrame = undefined;
+  const eyeLine = header.offsetHeight + Math.min(window.innerHeight * 0.22, 150);
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const item = atBottom ? sectionLinks[0] : sectionLinks.find(({ section }) => section.getBoundingClientRect().top <= eyeLine);
+  const current = item?.link;
+  if (current === activeLink) return;
+  activeLink?.removeAttribute("aria-current");
+  current?.setAttribute("aria-current", "location");
+  activeLink = current;
+}
+
+function scheduleNavigationUpdate() {
+  if (navigationFrame === undefined) navigationFrame = requestAnimationFrame(updateNavigation);
+}
+
+window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
+window.addEventListener("resize", scheduleNavigationUpdate);
+window.addEventListener("pageshow", scheduleNavigationUpdate);
+updateNavigation();

@@ -4,13 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 from datetime import date
 from pathlib import Path, PurePosixPath
-from typing import Literal
+from typing import Callable, Literal
 
 import yaml
 import markdown as markdown_lib
+from bs4 import BeautifulSoup, Comment
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
@@ -32,7 +34,7 @@ class Link(StrictModel):
     url: HttpUrl
 
 
-class Portrait(StrictModel):
+class ImageSource(StrictModel):
     source: str
     alt: str = Field(min_length=1)
 
@@ -46,7 +48,7 @@ class Person(StrictModel):
     location: str
     email: str
     wechat: str
-    portrait: Portrait
+    portrait: ImageSource
     links: list[Link]
 
 
@@ -58,9 +60,7 @@ class SiteMetadata(StrictModel):
 
 
 class Intro(StrictModel):
-    tagline_before: str
-    tagline_colorful: str
-    tagline_after: str
+    tagline: str
     bio: list[str] = Field(min_length=1)
 
 
@@ -70,6 +70,17 @@ class Research(StrictModel):
     previous_title: str
     previous: str
     thread: str
+    approach_title: str
+    approach: str
+
+
+class Collaboration(StrictModel):
+    name: str
+    role: str
+    topic: str = Field(min_length=1)
+    summary: str
+    url: HttpUrl
+    image: ImageSource
 
 
 class Advisor(StrictModel):
@@ -98,6 +109,7 @@ class Profile(StrictModel):
     person: Person
     intro: Intro
     research: Research
+    collaborations: list[Collaboration] = Field(default_factory=list)
     education: list[Education]
     experience: list[Experience]
     personal: str
@@ -116,6 +128,7 @@ class Highlight(StrictModel):
 
 class Publication(StrictModel):
     id: str = Field(pattern=r"^[a-z0-9-]+$")
+    selected: bool = True
     date: date
     title: str
     cover_label: str
@@ -205,6 +218,20 @@ def responsive_image(
     }
 
 
+def decorate_colorful(html: str, render_word: Callable[[str], str]) -> str:
+    """Apply the shared letter palette to visible words, including Markdown prose."""
+    page = BeautifulSoup(html, "html.parser")
+    word = re.compile(r"(\bcolorful\b)", re.IGNORECASE)
+    for node in page.body.find_all(string=word):
+        if isinstance(node, Comment) or node.find_parent(["script", "style", "template", "textarea"]):
+            continue
+        fragments = word.split(str(node))
+        for index in range(1, len(fragments), 2):
+            fragments[index] = BeautifulSoup(render_word(fragments[index]), "html.parser").span
+        node.replace_with(*fragments)
+    return str(page)
+
+
 def build(output: Path = DEFAULT_OUTPUT) -> Path:
     profile = Profile.model_validate(load_yaml(DATA_DIR / "profile.yaml"))
     publication_data = PublicationData.model_validate(
@@ -218,18 +245,21 @@ def build(output: Path = DEFAULT_OUTPUT) -> Path:
     shutil.copy2(STATIC_DIR / "site.css", output / "assets" / "site.css")
     shutil.copy2(STATIC_DIR / "site.js", output / "assets" / "site.js")
     shutil.copy2(STATIC_DIR / "favicon.svg", output / "favicon.svg")
+    shutil.copytree(STATIC_DIR / "fonts", output / "assets" / "fonts")
 
     portrait = responsive_image(
         profile.person.portrait.source,
         output / "assets" / "media",
         "profile",
-        (256, 512),
+        (112, 256),
     )
 
     publications: list[dict] = []
     for publication in sorted(
         publication_data.publications, key=lambda item: item.date, reverse=True
     ):
+        if not publication.selected:
+            continue
         item = publication.model_dump(mode="json")
         item["year"] = publication.date.year
         item["primary_url"] = str(publication.links[0].url)
@@ -279,6 +309,12 @@ def build(output: Path = DEFAULT_OUTPUT) -> Path:
     profile_data["intro"]["bio_html"] = [
         markdown_lib.markdown(paragraph) for paragraph in profile.intro.bio
     ]
+    profile_data["personal_html"] = markdown_lib.markdown(profile.personal)
+    for project in profile_data["collaborations"]:
+        source = project["image"]["source"]
+        project["image_asset"] = responsive_image(
+            source, output / "assets" / "media", Path(source).stem, (180, 360, 480)
+        )
     background = []
     for item in profile.education:
         background.append({"kind": "education", **item.model_dump(mode="json")})
@@ -290,13 +326,15 @@ def build(output: Path = DEFAULT_OUTPUT) -> Path:
 
     environment = Environment(
         loader=FileSystemLoader(TEMPLATE_DIR),
-        autoescape=select_autoescape(["html", "xml"]),
+        autoescape=select_autoescape(["html", "xml", "html.j2"]),
         undefined=StrictUndefined,
         trim_blocks=True,
         lstrip_blocks=True,
     )
     template = environment.get_template("index.html.j2")
     html = template.render(profile=profile_data, publications=publications)
+    macros = environment.get_template("macros.html.j2").module
+    html = decorate_colorful(html, macros.colorful)
     (output / "index.html").write_text(html, encoding="utf-8")
 
     site_url = profile_data["site"]["url"]

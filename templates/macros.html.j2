@@ -1,0 +1,3 @@
+{% macro colorful(word) -%}
+  <span class="colorful-word" role="img" aria-label="{{ word }}">{% for letter in word %}<span aria-hidden="true">{{ letter }}</span>{% endfor %}</span>
+{%- endmacro %}

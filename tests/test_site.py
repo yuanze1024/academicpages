@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +31,7 @@ def test_build_renders_single_page_content(tmp_path: Path) -> None:
         "top",
         "research",
         "publications",
+        "collaborations",
         "background",
         "contact",
     ]
@@ -37,10 +39,32 @@ def test_build_renders_single_page_content(tmp_path: Path) -> None:
         "publication-shaderagent",
         "publication-seqtex",
         "publication-texgen",
-        "publication-vrdistill",
     ]
     assert "yz-_-1998" in soup.get_text(" ", strip=True)
-    assert soup.select_one(".colorful-word").get("aria-label") == "colorful"
+    intro = soup.select_one("#top")
+    assert [img.get("class") for img in intro.select("img")] == [["portrait"]]
+    assert "ShaderAgent" not in intro.get_text(" ", strip=True)
+    assert [a.get_text(strip=True) for a in intro.select(".contact-actions a")][:2] == ["Email", "Google Scholar"]
+    for selector in (".tagline", ".bio strong", "#research"):
+        word = soup.select_one(f"{selector} .colorful-word")
+        assert word["aria-label"] == word.get_text() == "colorful"
+        assert [letter.string for letter in word.select("span")] == list("colorful")
+    assert not soup.body.find_all(string=re.compile(r"\bcolorful\b", re.I))
+    assert soup.select_one(".approach .focus-label").get_text(strip=True) == "Approach"
+    assert soup.select_one("#approach-title").get_text(strip=True) == "Agentic Harness"
+    assert soup.select_one(".approach p:last-child").string == "I feel excited fitting world knowledge in pretrained LLMs into other domains."
+    projects = soup.select("#collaborations article")
+    assert [
+        (entry.h3.get_text(strip=True), entry.select_one(".collaboration-role").string, entry.select_one(".collaboration-topic").string)
+        for entry in projects
+    ] == [
+        ("EdenLive: Real-Time Generative Rendering from Any Visual Reference", "Contributor", "Video Generation"),
+        ("LaFiTe: A Generative Latent Field for 3D Native Texturing", "Co-author", "3D Texture Generation"),
+        ("UltraTex: Unleashing 2K Multi-View Diffusion for 3D Texturing", "Co-author", "3D Texture Generation"),
+        ("ArtiMo: Agent-Driven Articulated Mesh Animation", "Co-author", "Agent"),
+    ]
+    assert all(entry.img["alt"] and entry.select_one(".collaboration-summary").get_text(strip=True) for entry in projects)
+    assert [title.string for title in soup.select(".personal-note em")] == ["Legal High", "Hanzawa Naoki"]
     assert soup.select_one(".bio a[href='https://xjqi.github.io/']")
     assert soup.select_one(".bio a[href='https://scse.buaa.edu.cn/info/1387/10322.htm']")
     # PDFs must be hosted elsewhere, not committed into this repo.

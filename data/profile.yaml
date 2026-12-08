@@ -25,20 +25,49 @@ person:
       url: "https://orcid.org/0009-0005-6673-9670"
 
 intro:
-  tagline_before: "Generating"
-  tagline_colorful: "colorful"
-  tagline_after: "things, from 3D textures to videos."
+  tagline: "Generating colorful things, from 3D textures to videos."
   bio:
-    - "I am a PhD student at **The University of Hong Kong**, advised by [**Prof. Xiaojuan Qi**](https://xjqi.github.io/)."
-    - "I graduated from **Beihang University (M.S.)** in Jan 2025, supervised by [**Prof. Ke Xu**](https://scse.buaa.edu.cn/info/1387/10322.htm)."
-    - "I have always been interested in generating **colorful things**. My previous work focused on **3D texture generation**, and I am now exploring **video generation**."
+    - "I am a PhD student at **The University of Hong Kong**, advised by [Prof. Xiaojuan Qi](https://xjqi.github.io/). I earned my M.S. at **Beihang University** in January 2025 with [Prof. Ke Xu](https://scse.buaa.edu.cn/info/1387/10322.htm)."
+    - "My interest in making **colorful things** led me from generating textures for 3D objects to studying how scenes change in video."
 
 research:
   current_title: "Video Generation"
-  current: "I am currently exploring video generation and how generative models can produce coherent, vivid, and controllable dynamic content."
+  current: "I study how to steer what happens next in a generated video while keeping the scene consistent over time."
   previous_title: "3D Texture Generation"
-  previous: "My previous research generated high-quality and consistent textures for 3D assets by building on the visual priors of image and video diffusion models."
-  thread: "The common thread is simple: I enjoy generating colorful things. Moving from 3D textures to videos feels like a natural continuation of that interest."
+  previous: "I used image and video diffusion models to give 3D objects textures that hold together across viewpoints."
+  thread: "How can a colorful object stay recognizable across viewpoints and over time?"
+  approach_title: "Agentic Harness"
+  approach: "I feel excited fitting world knowledge in pretrained LLMs into other domains."
+
+collaborations:
+  - name: "EdenLive: Real-Time Generative Rendering from Any Visual Reference"
+    role: "Contributor"
+    topic: "Video Generation"
+    summary: "VAST’s real-time renderer turns a visual reference, such as a game-engine feed, into detailed video that follows its motion."
+    url: "https://www.tripo3d.ai/research/edenlive"
+    # Figure 1, page 1 of the EdenLive technical report: https://assets.vast-eden.ai/assets/edenlive/EdenLive-tech-report.pdf
+    image: { source: "media/collaborations/edenlive.webp", alt: "EdenLive Figure 1 pairs reference inputs, including game scenes and normal maps, with their generated video frames." }
+  - name: "LaFiTe: A Generative Latent Field for 3D Native Texturing"
+    role: "Co-author"
+    topic: "3D Texture Generation"
+    summary: "A generative 3D color field textures the whole mesh, including surfaces hidden from the reference view."
+    url: "https://vast-ai-research.github.io/LaFiTe/"
+    # Homepage background: https://vast-ai-research.github.io/LaFiTe/images/teaser.jpg
+    image: { source: "media/collaborations/lafite.webp", alt: "LaFiTe homepage scene with textured characters, buildings, a violin and a toy rocket" }
+  - name: "UltraTex: Unleashing 2K Multi-View Diffusion for 3D Texturing"
+    role: "Co-author"
+    topic: "3D Texture Generation"
+    summary: "Multi-view diffusion at 2K resolution preserves fine details from a reference image across the surface of a 3D object."
+    url: "https://yiboz2001.github.io/UltraTex/"
+    # Project teaser: https://yiboz2001.github.io/UltraTex/assets/teaser.jpg
+    image: { source: "media/collaborations/ultratex.webp", alt: "UltraTex teaser with a collection of intricately textured 3D assets on display" }
+  - name: "ArtiMo: Agent-Driven Articulated Mesh Animation"
+    role: "Co-author"
+    topic: "Agent"
+    summary: "An agent turns instructions like “open the lid” into joint motion, then checks the rendered animation for errors."
+    url: "https://zou-2004.github.io/ArtiMo/"
+    # Two frames from the project's assets/videos/hero/artimo.mp4.
+    image: { source: "media/collaborations/artimo.webp", alt: "Two frames of the same bin showing its hinged lid closed and open" }
 
 education:
   - period: "2025.06–Present"
@@ -73,7 +102,7 @@ experience:
     organization: "TP-Link"
     detail: "Java web development."
 
-personal: "I hold JLPT N2 and enjoy Japanese dramas, films, and anime."
+personal: "I hold JLPT N2. Two of my favorite Japanese dramas are *Legal High* and *Hanzawa Naoki* (半沢直樹)."
 
 # Set this to a file such as "media/yuan-ze-cv.pdf" when a CV is available.
 cv_pdf: null

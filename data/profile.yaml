@@ -33,11 +33,11 @@ intro:
 research:
   current_title: "Video Generation"
   current: "I study how to steer what happens next in a generated video while keeping the scene consistent over time."
-  previous_title: "3D Texture Generation"
-  previous: "I used image and video diffusion models to give 3D objects textures that hold together across viewpoints."
+  previous_title: "Texture & Material Generation"
+  previous: "My research shifted from generating albedo maps to creating editable, reusable procedural materials."
   thread: "How can a colorful object stay recognizable across viewpoints and over time?"
-  approach_title: "Agentic Harness"
-  approach: "I feel excited fitting world knowledge in pretrained LLMs into other domains."
+  approach_title: "Transferring Pretrained Knowledge"
+  approach: "I’m interested in how knowledge learned during pretraining can transfer across tasks and domains."
 
 collaborations:
   - name: "EdenLive: Real-Time Generative Rendering from Any Visual Reference"

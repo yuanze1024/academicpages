@@ -70,7 +70,7 @@ publications:
     highlights:
       - { label: "Second Author", tone: "blue" }
       - { label: "Best Paper Honorable Mention", tone: "award" }
-    summary: "TEXGen is a generative diffusion model for high-quality mesh textures that builds on pretrained image diffusion priors."
+    summary: "TEXGen is the first large-scale diffusion model trained from scratch in UV space for feed-forward generation of high-resolution mesh textures."
     image: "media/publications/texgen.jpg"
     image_alt: "A richly textured bird generated with TEXGen"
     preview_image: "media/publications/texgen-preview.webp"

@@ -51,8 +51,8 @@ def test_build_renders_single_page_content(tmp_path: Path) -> None:
         assert [letter.string for letter in word.select("span")] == list("colorful")
     assert not soup.body.find_all(string=re.compile(r"\bcolorful\b", re.I))
     assert soup.select_one(".approach .focus-label").get_text(strip=True) == "Approach"
-    assert soup.select_one("#approach-title").get_text(strip=True) == "Agentic Harness"
-    assert soup.select_one(".approach p:last-child").string == "I feel excited fitting world knowledge in pretrained LLMs into other domains."
+    assert soup.select_one("#approach-title").get_text(strip=True) == "Transferring Pretrained Knowledge"
+    assert soup.select_one(".approach p:last-child").string == "I’m interested in how knowledge learned during pretraining can transfer across tasks and domains."
     projects = soup.select("#collaborations article")
     assert [
         (entry.h3.get_text(strip=True), entry.select_one(".collaboration-role").string, entry.select_one(".collaboration-topic").string)
